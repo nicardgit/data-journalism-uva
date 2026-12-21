@@ -1,54 +1,39 @@
-# Overview
-This project is a requirement for the Data Journalism course of the Erasmus Mundus MA Journalism Programme - Politics and Communication specialisation at the University of Amsterdam. It is an investigation of the AI and Data Training jobs listed on Remowork, a remote work marketplace.
 
-# Table of contents
-## R Code. 
-The file final_script.Rmd is the R markdown that contains all the codes used for this project. 
+# AI and Data Training Jobs on Remowork
 
-### Packages used.
+## Overview
 
-install.packages("httr2")
+This project is a requirement for the Data Journalism course of the Erasmus Mundus MA Journalism Programme - Politics and Communication specialisation at the University of Amsterdam. It looks into AI and Data Training jobs listed on Remowork, a remote work marketplace.
 
-install.packages("tidyverse")
+## Repository contents
 
-install.packages("rvest")
+- `final_script.Rmd` — R Markdown file containing the analysis and code.
+- `data/AI_jobs_clean.csv` — cleaned dataset containing 605 job listings.
+- `data/jobs_table_complete.csv` — dataset containing 1,440 job listings.
+- `data/jobs_table_2.csv` — dataset containing 1,200 job listings.
 
-install.packages("jsonlite")
+The datasets were scraped from Remowork. 
 
-install.packages(c("plotly", "htmlwidgets"))
+## How to run the analysis
 
-install.packages("ggplot2")
+1. Download or clone this repository.
+2. Open `final_script.Rmd` in RStudio.
+3. Install the required packages once by running this in the R console:
 
-library(dplyr) 
+   ```r
+   install.packages(c(
+     "httr2",
+     "dplyr",
+     "tidyverse",
+     "rvest",
+     "jsonlite",
+     "plotly",
+     "htmlwidgets", 
+     "ggplot2",
+   ))
+   ```
 
-library(jsonlite) # reading JSON
+## About me
 
-library(httr2) # sending requests to APIs
-
-library(rvest) # reading web pages
-
-library(tidyverse) # data wrangling, also loads lubridate (dates) and stringr (text)
-
-library(plotly)
-
-library(htmlwidgets)
-
-library(ggplot2)
-
-#### params only exists when you Knit. This line lets you run chunks one by one too.
-if (!exists("params")) params = list(live = TRUE)
-
-## Datasets.
-You will find three datasets:
-
-1. AI_jobs_clean.csv contains 605 AI and data training job listings scraped from Remowork.
-
-2. jobs_table_complete.csv contains 1440 job listings scraped from Remowork. 
-
-3. jobs_table_2.csv contains 1200 job listings scraped from Remowork.
-
-## Visualization. 
-The data visualization uploaded here was for experimental purposes only. It was not used in the final output.
-
-### Brief introduction
-My name is Nica Hanopol, a journalist and graduate student at the University of Amsterdam. You can view my previous work here.
+My name is Nica, and I'm a journalist and graduate student at the University of Amsterdam. You can view my previous work [here]([url](https://sites.google.com/view/nica-rhiana-hanopol/journalism-portfolio))
+```
