@@ -1,0 +1,2288 @@
+---
+title: "final script"
+output: html_document
+date: "2026-12-06"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+```{r cars}
+data_dir <- "/Users/nicadr/Downloads/Data Journalism/data"
+ 
+```
+
+## Step 0. Install the packages
+
+```{r pressure, echo=FALSE}
+install.packages("httr2")
+install.packages("tidyverse")
+install.packages("rvest")
+install.packages("jsonlite")
+install.packages(c("plotly", "htmlwidgets"))
+install.packages("ggplot2")
+library(dplyr) 
+library(jsonlite) # reading JSON
+library(httr2) # sending requests to APIs
+library(rvest) # reading web pages
+library(tidyverse) # data wrangling,, also loads lubridate (dates) and stringr (text)
+library(plotly)
+library(htmlwidgets)
+library(ggplot2)
+# params only exists when you Knit. This line lets you run chunks one by one too.
+if (!exists("params")) params = list(live = TRUE)
+```
+
+## Step 1. Check the website's rules for scraping.
+
+```{r pressure, echo=FALSE}
+robots_remowork = read_lines("https://remowork.life/robots.txt")
+head(robots_remowork)
+```
+
+## Step 2. Inspect the page structure.
+
+```{r pressure, echo=FALSE}
+
+# scraped as of Dec, 6, 2026
+remowork_url = "https://remowork.life/jobs" # loading page 1 of the url
+page_2_url <- paste0("https://remowork.life/jobs?page=", 2)
+page_3_url <- paste0("https://remowork.life/jobs?page=", 3)
+page_4_url = paste0("https://remowork.life/jobs?page=", 4)
+page_5_url = paste0("https://remowork.life/jobs?page=", 5)
+
+page_6_url = paste0("https://remowork.life/jobs?page=", 6) 
+page_7_url <- paste0("https://remowork.life/jobs?page=", 7)
+page_8_url <- paste0("https://remowork.life/jobs?page=", 8)
+page_9_url = paste0("https://remowork.life/jobs?page=", 9)
+page_10_url = paste0("https://remowork.life/jobs?page=", 10)
+
+# scraped as of Dec. 7, 2026
+
+page_11_url = paste0("https://remowork.life/jobs?page=", 11)
+page_12_url <- paste0("https://remowork.life/jobs?page=", 12)
+page_13_url <- paste0("https://remowork.life/jobs?page=", 13)
+page_14_url = paste0("https://remowork.life/jobs?page=", 14)
+page_15_url = paste0("https://remowork.life/jobs?page=", 15)
+
+page_16_url = paste0("https://remowork.life/jobs?page=", 16)
+page_17_url <- paste0("https://remowork.life/jobs?page=", 17)
+page_18_url <- paste0("https://remowork.life/jobs?page=", 18)
+page_19_url = paste0("https://remowork.life/jobs?page=", 19)
+page_20_url = paste0("https://remowork.life/jobs?page=", 20)
+
+# scraped as of Dec. 10, 2026
+page_21_url = paste0("https://remowork.life/jobs?page=", 21)
+page_22_url <- paste0("https://remowork.life/jobs?page=", 22)
+page_23_url <- paste0("https://remowork.life/jobs?page=", 23)
+page_24_url = paste0("https://remowork.life/jobs?page=", 24)
+page_25_url = paste0("https://remowork.life/jobs?page=", 25)
+
+# scraped as of Dec. 12, 2026
+
+page_26_url = paste0("https://remowork.life/jobs?page=", 26)
+page_27_url <- paste0("https://remowork.life/jobs?page=", 27)
+page_28_url <- paste0("https://remowork.life/jobs?page=", 28)
+page_29_url = paste0("https://remowork.life/jobs?page=", 29)
+page_30_url = paste0("https://remowork.life/jobs?page=", 30)
+
+remowork_page = read_html(remowork_url) # reads the page 1 url
+remowork_page_2 <- read_html(page_2_url) # page 2 
+remowork_page_3 <- read_html(page_3_url) # page 3
+remowork_page_4 <- read_html(page_4_url) # page 4
+remowork_page_5 <- read_html(page_5_url) # page 5
+
+remowork_page_6 = read_html(page_6_url) # page 6 
+remowork_page_7 <- read_html(page_7_url) # page 7 
+remowork_page_8 <- read_html(page_8_url) # page 8
+remowork_page_9 <- read_html(page_9_url) # page 9
+remowork_page_10 <- read_html(page_10_url) # page 10
+
+remowork_page_11 = read_html(page_11_url) # page 11
+remowork_page_12 <- read_html(page_12_url) # page 12 
+remowork_page_13 <- read_html(page_13_url) # page 13
+remowork_page_14 <- read_html(page_14_url) # page 14
+remowork_page_15 <- read_html(page_15_url) # page 15
+
+remowork_page_16 = read_html(page_16_url) # page 16 
+remowork_page_17 <- read_html(page_17_url) # page 17 
+remowork_page_18 <- read_html(page_18_url) # page 18
+remowork_page_19 <- read_html(page_19_url) # page 19
+remowork_page_20 <- read_html(page_20_url) # page 20
+
+remowork_page_21 = read_html(page_21_url) # page 21
+remowork_page_22 <- read_html(page_22_url) # page 22 
+remowork_page_23 <- read_html(page_23_url) # page 23
+remowork_page_24 <- read_html(page_24_url) # page 24
+remowork_page_25 <- read_html(page_25_url) # page 25
+
+remowork_page_26 = read_html(page_26_url) # page 26
+remowork_page_27 <- read_html(page_27_url) # page 27 
+remowork_page_28 <- read_html(page_28_url) # page 28
+remowork_page_29 <- read_html(page_29_url) # page 29
+remowork_page_30 <- read_html(page_30_url) # page 30
+
+# check the html structure of the page 
+xml2::html_structure(remowork_page)
+
+```
+
+## Step 3. Scrape the card elements: the job titles, the ad links, the company names, and the job excerpts.
+
+### 3.1. Find the job cards in the html structure.
+
+```{r pressure, echo=FALSE}
+
+# select the job card elements inside the jobs grid
+
+jobs <- html_elements(remowork_page, "#jobsGrid .jb-card") # jb-card contains the job title, excerpt, and description 
+jobs_page_2 <- html_elements(remowork_page_2, "#jobsGrid .jb-card")
+jobs_page_3 <- html_elements(remowork_page_3, "#jobsGrid .jb-card")
+jobs_page_4 <- html_elements(remowork_page_4, "#jobsGrid .jb-card")
+jobs_page_5 <- html_elements(remowork_page_5, "#jobsGrid .jb-card")
+
+jobs_page_6 <- html_elements(remowork_page_6, "#jobsGrid .jb-card")
+jobs_page_7 <- html_elements(remowork_page_7, "#jobsGrid .jb-card")
+jobs_page_8 <- html_elements(remowork_page_8, "#jobsGrid .jb-card")
+jobs_page_9 <- html_elements(remowork_page_9, "#jobsGrid .jb-card")
+jobs_page_10 <- html_elements(remowork_page_10, "#jobsGrid .jb-card")
+
+jobs_page_11 <- html_elements(remowork_page_11, "#jobsGrid .jb-card") 
+jobs_page_12 <- html_elements(remowork_page_12, "#jobsGrid .jb-card")
+jobs_page_13 <- html_elements(remowork_page_13, "#jobsGrid .jb-card")
+jobs_page_14 <- html_elements(remowork_page_14, "#jobsGrid .jb-card")
+jobs_page_15 <- html_elements(remowork_page_15, "#jobsGrid .jb-card")
+
+jobs_page_16 <- html_elements(remowork_page_16, "#jobsGrid .jb-card") 
+jobs_page_17 <- html_elements(remowork_page_17, "#jobsGrid .jb-card")
+jobs_page_18 <- html_elements(remowork_page_18, "#jobsGrid .jb-card")
+jobs_page_19 <- html_elements(remowork_page_19, "#jobsGrid .jb-card")
+jobs_page_20 <- html_elements(remowork_page_20, "#jobsGrid .jb-card")
+
+jobs_page_21 <- html_elements(remowork_page_21, "#jobsGrid .jb-card") 
+jobs_page_22 <- html_elements(remowork_page_22, "#jobsGrid .jb-card")
+jobs_page_23 <- html_elements(remowork_page_23, "#jobsGrid .jb-card")
+jobs_page_24 <- html_elements(remowork_page_24, "#jobsGrid .jb-card")
+jobs_page_25 <- html_elements(remowork_page_25, "#jobsGrid .jb-card")
+
+jobs_page_26 <- html_elements(remowork_page_26, "#jobsGrid .jb-card") 
+jobs_page_27 <- html_elements(remowork_page_27, "#jobsGrid .jb-card")
+jobs_page_28 <- html_elements(remowork_page_28, "#jobsGrid .jb-card")
+jobs_page_29 <- html_elements(remowork_page_29, "#jobsGrid .jb-card")
+jobs_page_30 <- html_elements(remowork_page_30, "#jobsGrid .jb-card")
+
+# check the count of job-card elements selected 
+length(jobs) #should be 48
+length(jobs_page_2)
+length(jobs_page_3)
+length(jobs_page_4)
+length(jobs_page_5)
+length(jobs_page_6)
+length(jobs_page_7)
+length(jobs_page_8)
+length(jobs_page_9)
+length(jobs_page_10)
+length(jobs_page_11)
+length(jobs_page_12)
+length(jobs_page_13)
+length(jobs_page_14)
+length(jobs_page_15)
+length(jobs_page_16)
+length(jobs_page_17)
+length(jobs_page_18)
+length(jobs_page_19)
+length(jobs_page_20)
+length(jobs_page_21)
+length(jobs_page_22)
+length(jobs_page_23)
+length(jobs_page_24)
+length(jobs_page_25)
+length(jobs_page_26)
+length(jobs_page_27)
+length(jobs_page_28)
+length(jobs_page_29)
+length(jobs_page_30)
+```
+
+### 3.2. Select the title information and link to the job inside each card.
+
+```{r pressure, echo=FALSE}
+
+# ".jb-card-title a" contains the information about the job so use html_element to find and extract matching html elements
+
+job_title_nodes <- html_element(jobs, ".jb-card-title a")
+job_title_nodes_2 <- html_element(jobs_page_2, ".jb-card-title a")
+job_title_nodes_3 <- html_element(jobs_page_3, ".jb-card-title a")
+job_title_nodes_4 <- html_element(jobs_page_4, ".jb-card-title a")
+job_title_nodes_5 <- html_element(jobs_page_5, ".jb-card-title a")
+
+job_title_nodes_6 <- html_element(jobs_page_6, ".jb-card-title a")
+job_title_nodes_7 <- html_element(jobs_page_7, ".jb-card-title a")
+job_title_nodes_8 <- html_element(jobs_page_8, ".jb-card-title a")
+job_title_nodes_9 <- html_element(jobs_page_9, ".jb-card-title a")
+job_title_nodes_10 <- html_element(jobs_page_10, ".jb-card-title a")
+
+job_title_nodes_11 <- html_element(jobs_page_11, ".jb-card-title a")
+job_title_nodes_12 <- html_element(jobs_page_12, ".jb-card-title a")
+job_title_nodes_13 <- html_element(jobs_page_13, ".jb-card-title a")
+job_title_nodes_14 <- html_element(jobs_page_14, ".jb-card-title a")
+job_title_nodes_15 <- html_element(jobs_page_15, ".jb-card-title a")
+
+job_title_nodes_16 <- html_element(jobs_page_16, ".jb-card-title a")
+job_title_nodes_17 <- html_element(jobs_page_17, ".jb-card-title a")
+job_title_nodes_18 <- html_element(jobs_page_18, ".jb-card-title a")
+job_title_nodes_19 <- html_element(jobs_page_19, ".jb-card-title a")
+job_title_nodes_20 <- html_element(jobs_page_20, ".jb-card-title a")
+
+job_title_nodes_21 <- html_element(jobs_page_21, ".jb-card-title a")
+job_title_nodes_22 <- html_element(jobs_page_22, ".jb-card-title a")
+job_title_nodes_23 <- html_element(jobs_page_23, ".jb-card-title a")
+job_title_nodes_24 <- html_element(jobs_page_24, ".jb-card-title a")
+job_title_nodes_25 <- html_element(jobs_page_25, ".jb-card-title a")
+
+job_title_nodes_26 <- html_element(jobs_page_26, ".jb-card-title a")
+job_title_nodes_27 <- html_element(jobs_page_27, ".jb-card-title a")
+job_title_nodes_28 <- html_element(jobs_page_28, ".jb-card-title a")
+job_title_nodes_29 <- html_element(jobs_page_29, ".jb-card-title a")
+job_title_nodes_30 <- html_element(jobs_page_30, ".jb-card-title a")
+
+# extract the plain text from the html elements 
+job_titles <- html_text2(job_title_nodes)
+job_titles_page_2 <- html_text2(job_title_nodes_2)
+job_titles_page_3 <- html_text2(job_title_nodes_3)
+job_titles_page_4 <- html_text2(job_title_nodes_4)
+job_titles_page_5 <- html_text2(job_title_nodes_5)
+
+job_titles_page_6 <- html_text2(job_title_nodes_6)
+job_titles_page_7 <- html_text2(job_title_nodes_7)
+job_titles_page_8 <- html_text2(job_title_nodes_8)
+job_titles_page_9 <- html_text2(job_title_nodes_9)
+job_titles_page_10 <- html_text2(job_title_nodes_10)
+
+job_titles_page_11 <- html_text2(job_title_nodes_11)
+job_titles_page_12 <- html_text2(job_title_nodes_12)
+job_titles_page_13 <- html_text2(job_title_nodes_13)
+job_titles_page_14 <- html_text2(job_title_nodes_14)
+job_titles_page_15 <- html_text2(job_title_nodes_15)
+
+job_titles_page_16 <- html_text2(job_title_nodes_16)
+job_titles_page_17 <- html_text2(job_title_nodes_17)
+job_titles_page_18 <- html_text2(job_title_nodes_18)
+job_titles_page_19 <- html_text2(job_title_nodes_19)
+job_titles_page_20 <- html_text2(job_title_nodes_20)
+
+job_titles_page_21 <- html_text2(job_title_nodes_21)
+job_titles_page_22 <- html_text2(job_title_nodes_22)
+job_titles_page_23 <- html_text2(job_title_nodes_23)
+job_titles_page_24 <- html_text2(job_title_nodes_24)
+job_titles_page_25 <- html_text2(job_title_nodes_25)
+
+job_titles_page_26 <- html_text2(job_title_nodes_26)
+job_titles_page_27 <- html_text2(job_title_nodes_27)
+job_titles_page_28 <- html_text2(job_title_nodes_28)
+job_titles_page_29 <- html_text2(job_title_nodes_29)
+job_titles_page_30 <- html_text2(job_title_nodes_30)
+
+# select the link address from the nodes 
+job_links <- html_attr(job_title_nodes, "href")
+job_links_page_2 <- html_attr(job_title_nodes_2, "href")
+job_links_page_3 <- html_attr(job_title_nodes_3, "href")
+job_links_page_4 <- html_attr(job_title_nodes_4, "href")
+job_links_page_5 <- html_attr(job_title_nodes_5, "href")
+
+job_links_page_6 <- html_attr(job_title_nodes_6, "href")
+job_links_page_7 <- html_attr(job_title_nodes_7, "href")
+job_links_page_8 <- html_attr(job_title_nodes_8, "href")
+job_links_page_9 <- html_attr(job_title_nodes_9, "href")
+job_links_page_10 <- html_attr(job_title_nodes_10, "href")
+
+job_links_page_11 <- html_attr(job_title_nodes_11, "href")
+job_links_page_12 <- html_attr(job_title_nodes_12, "href")
+job_links_page_13 <- html_attr(job_title_nodes_13, "href")
+job_links_page_14 <- html_attr(job_title_nodes_14, "href")
+job_links_page_15 <- html_attr(job_title_nodes_15, "href")
+
+job_links_page_16 <- html_attr(job_title_nodes_16, "href")
+job_links_page_17 <- html_attr(job_title_nodes_17, "href")
+job_links_page_18 <- html_attr(job_title_nodes_18, "href")
+job_links_page_19 <- html_attr(job_title_nodes_19, "href")
+job_links_page_20 <- html_attr(job_title_nodes_20, "href")
+
+job_links_page_21 <- html_attr(job_title_nodes_21, "href")
+job_links_page_22 <- html_attr(job_title_nodes_22, "href")
+job_links_page_23 <- html_attr(job_title_nodes_23, "href")
+job_links_page_24 <- html_attr(job_title_nodes_24, "href")
+job_links_page_25 <- html_attr(job_title_nodes_25, "href")
+
+job_links_page_26 <- html_attr(job_title_nodes_26, "href")
+job_links_page_27 <- html_attr(job_title_nodes_27, "href")
+job_links_page_28 <- html_attr(job_title_nodes_28, "href")
+job_links_page_29 <- html_attr(job_title_nodes_29, "href")
+job_links_page_30 <- html_attr(job_title_nodes_30, "href")
+```
+
+### 3.3. Select the company name.
+
+```{r pressure, echo=FALSE}
+
+# ".jb-card-company" contains the information about the company so use html_element to find and extract matching html elements
+
+company_nodes <- html_element(jobs, ".jb-card-company")
+company_nodes_page_2 <- html_element(jobs_page_2, ".jb-card-company")
+company_nodes_page_3 <- html_element(jobs_page_3, ".jb-card-company")
+company_nodes_page_4 <- html_element(jobs_page_4, ".jb-card-company")
+company_nodes_page_5 <- html_element(jobs_page_5, ".jb-card-company")
+
+company_nodes_page_6 <- html_element(jobs_page_6, ".jb-card-company")
+company_nodes_page_7 <- html_element(jobs_page_7, ".jb-card-company")
+company_nodes_page_8 <- html_element(jobs_page_8, ".jb-card-company")
+company_nodes_page_9 <- html_element(jobs_page_9, ".jb-card-company")
+company_nodes_page_10 <- html_element(jobs_page_10, ".jb-card-company")
+
+company_nodes_page_11 <- html_element(jobs_page_11, ".jb-card-company")
+company_nodes_page_12 <- html_element(jobs_page_12, ".jb-card-company")
+company_nodes_page_13 <- html_element(jobs_page_13, ".jb-card-company")
+company_nodes_page_14 <- html_element(jobs_page_14, ".jb-card-company")
+company_nodes_page_15 <- html_element(jobs_page_15, ".jb-card-company")
+
+company_nodes_page_16 <- html_element(jobs_page_16, ".jb-card-company")
+company_nodes_page_17 <- html_element(jobs_page_17, ".jb-card-company")
+company_nodes_page_18 <- html_element(jobs_page_18, ".jb-card-company")
+company_nodes_page_19 <- html_element(jobs_page_19, ".jb-card-company")
+company_nodes_page_20 <- html_element(jobs_page_20, ".jb-card-company")
+
+company_nodes_page_21 <- html_element(jobs_page_21, ".jb-card-company")
+company_nodes_page_22 <- html_element(jobs_page_22, ".jb-card-company")
+company_nodes_page_23 <- html_element(jobs_page_23, ".jb-card-company")
+company_nodes_page_24 <- html_element(jobs_page_24, ".jb-card-company")
+company_nodes_page_25 <- html_element(jobs_page_25, ".jb-card-company")
+
+company_nodes_page_26 <- html_element(jobs_page_26, ".jb-card-company")
+company_nodes_page_27 <- html_element(jobs_page_27, ".jb-card-company")
+company_nodes_page_28 <- html_element(jobs_page_28, ".jb-card-company")
+company_nodes_page_29 <- html_element(jobs_page_29, ".jb-card-company")
+company_nodes_page_30 <- html_element(jobs_page_30, ".jb-card-company")
+
+companies_page <- html_text2(company_nodes)
+companies_page_2 <- html_text2(company_nodes_page_2)
+companies_page_3 <- html_text2(company_nodes_page_3)
+companies_page_4 <- html_text2(company_nodes_page_4)
+companies_page_5 <- html_text2(company_nodes_page_5)
+
+companies_page_6 <- html_text2(company_nodes_page_6)
+companies_page_7 <- html_text2(company_nodes_page_7)
+companies_page_8 <- html_text2(company_nodes_page_8)
+companies_page_9 <- html_text2(company_nodes_page_9)
+companies_page_10 <- html_text2(company_nodes_page_10)
+
+companies_page_11 <- html_text2(company_nodes_page_11)
+companies_page_12 <- html_text2(company_nodes_page_12)
+companies_page_13 <- html_text2(company_nodes_page_13)
+companies_page_14 <- html_text2(company_nodes_page_14)
+companies_page_15 <- html_text2(company_nodes_page_15)
+
+companies_page_16 <- html_text2(company_nodes_page_16)
+companies_page_17 <- html_text2(company_nodes_page_17)
+companies_page_18 <- html_text2(company_nodes_page_18)
+companies_page_19 <- html_text2(company_nodes_page_19)
+companies_page_20 <- html_text2(company_nodes_page_20)
+
+companies_page_21 <- html_text2(company_nodes_page_21)
+companies_page_22 <- html_text2(company_nodes_page_22)
+companies_page_23 <- html_text2(company_nodes_page_23)
+companies_page_24 <- html_text2(company_nodes_page_24)
+companies_page_25 <- html_text2(company_nodes_page_25)
+
+companies_page_26 <- html_text2(company_nodes_page_26)
+companies_page_27 <- html_text2(company_nodes_page_27)
+companies_page_28 <- html_text2(company_nodes_page_28)
+companies_page_29 <- html_text2(company_nodes_page_29)
+companies_page_30 <- html_text2(company_nodes_page_30)
+```
+
+### 3.4. Select the job excerpt.
+
+```{r pressure, echo=FALSE}
+
+# ".jb-card-excerpt" contains the information about the job excerpt so use html_element to find and extract matching html elements
+
+excerpt_nodes <- html_element(jobs, ".jb-card-excerpt")
+excerpt_nodes_page_2 <- html_element(jobs_page_2, ".jb-card-excerpt")
+excerpt_nodes_page_3 <- html_element(jobs_page_3, ".jb-card-excerpt")
+excerpt_nodes_page_4 <- html_element(jobs_page_4, ".jb-card-excerpt")
+excerpt_nodes_page_5 <- html_element(jobs_page_5, ".jb-card-excerpt")
+
+excerpt_nodes_page_6 <- html_element(jobs_page_6, ".jb-card-excerpt")
+excerpt_nodes_page_7 <- html_element(jobs_page_7, ".jb-card-excerpt")
+excerpt_nodes_page_8 <- html_element(jobs_page_8, ".jb-card-excerpt")
+excerpt_nodes_page_9 <- html_element(jobs_page_9, ".jb-card-excerpt")
+excerpt_nodes_page_10 <- html_element(jobs_page_10, ".jb-card-excerpt")
+
+excerpt_nodes_page_11 <- html_element(jobs_page_11, ".jb-card-excerpt")
+excerpt_nodes_page_12 <- html_element(jobs_page_12, ".jb-card-excerpt")
+excerpt_nodes_page_13 <- html_element(jobs_page_13, ".jb-card-excerpt")
+excerpt_nodes_page_14 <- html_element(jobs_page_14, ".jb-card-excerpt")
+excerpt_nodes_page_15 <- html_element(jobs_page_15, ".jb-card-excerpt")
+
+excerpt_nodes_page_16 <- html_element(jobs_page_16, ".jb-card-excerpt")
+excerpt_nodes_page_17 <- html_element(jobs_page_17, ".jb-card-excerpt")
+excerpt_nodes_page_18 <- html_element(jobs_page_18, ".jb-card-excerpt")
+excerpt_nodes_page_19 <- html_element(jobs_page_19, ".jb-card-excerpt")
+excerpt_nodes_page_20 <- html_element(jobs_page_20, ".jb-card-excerpt")
+
+excerpt_nodes_page_21 <- html_element(jobs_page_21, ".jb-card-excerpt")
+excerpt_nodes_page_22 <- html_element(jobs_page_22, ".jb-card-excerpt")
+excerpt_nodes_page_23 <- html_element(jobs_page_23, ".jb-card-excerpt")
+excerpt_nodes_page_24 <- html_element(jobs_page_24, ".jb-card-excerpt")
+excerpt_nodes_page_25 <- html_element(jobs_page_25, ".jb-card-excerpt")
+
+excerpt_nodes_page_26 <- html_element(jobs_page_26, ".jb-card-excerpt")
+excerpt_nodes_page_27 <- html_element(jobs_page_27, ".jb-card-excerpt")
+excerpt_nodes_page_28 <- html_element(jobs_page_28, ".jb-card-excerpt")
+excerpt_nodes_page_29 <- html_element(jobs_page_29, ".jb-card-excerpt")
+excerpt_nodes_page_30 <- html_element(jobs_page_30, ".jb-card-excerpt")
+
+excerpts <- html_text2(excerpt_nodes)
+excerpts_page_2 <- html_text2(excerpt_nodes_page_2)
+excerpts_page_3 <- html_text2(excerpt_nodes_page_3)
+excerpts_page_4 <- html_text2(excerpt_nodes_page_4)
+excerpts_page_5 <- html_text2(excerpt_nodes_page_5)
+
+excerpts_page_6 <- html_text2(excerpt_nodes_page_6)
+excerpts_page_7 <- html_text2(excerpt_nodes_page_7)
+excerpts_page_8 <- html_text2(excerpt_nodes_page_8)
+excerpts_page_9 <- html_text2(excerpt_nodes_page_9)
+excerpts_page_10 <- html_text2(excerpt_nodes_page_10)
+
+excerpts_page_11 <- html_text2(excerpt_nodes_page_11)
+excerpts_page_12 <- html_text2(excerpt_nodes_page_12)
+excerpts_page_13 <- html_text2(excerpt_nodes_page_13)
+excerpts_page_14 <- html_text2(excerpt_nodes_page_14)
+excerpts_page_15 <- html_text2(excerpt_nodes_page_15)
+
+excerpts_page_16 <- html_text2(excerpt_nodes_page_16)
+excerpts_page_17 <- html_text2(excerpt_nodes_page_17)
+excerpts_page_18 <- html_text2(excerpt_nodes_page_18)
+excerpts_page_19 <- html_text2(excerpt_nodes_page_19)
+excerpts_page_20 <- html_text2(excerpt_nodes_page_20)
+
+excerpts_page_21 <- html_text2(excerpt_nodes_page_21)
+excerpts_page_22 <- html_text2(excerpt_nodes_page_22)
+excerpts_page_23 <- html_text2(excerpt_nodes_page_23)
+excerpts_page_24 <- html_text2(excerpt_nodes_page_24)
+excerpts_page_25 <- html_text2(excerpt_nodes_page_25)
+
+excerpts_page_26 <- html_text2(excerpt_nodes_page_26)
+excerpts_page_27 <- html_text2(excerpt_nodes_page_27)
+excerpts_page_28 <- html_text2(excerpt_nodes_page_28)
+excerpts_page_29 <- html_text2(excerpt_nodes_page_29)
+excerpts_page_30 <- html_text2(excerpt_nodes_page_30)
+
+```
+
+### 3.5. Combine the initial elements in a table.
+
+```{r pressure, echo=FALSE}
+
+# create a new table with all the extracted text  
+# I did this step first to check whether the code for the job cards worked before proceeding with extracting the full job descriptions.
+
+jobs_table <- tibble(
+  job_title = c(job_titles, job_titles_page_2, job_titles_page_3, job_titles_page_4, job_titles_page_5, job_titles_page_6, job_titles_page_7, job_titles_page_8, job_titles_page_9, job_titles_page_10, job_titles_page_11, job_titles_page_12, job_titles_page_13, job_titles_page_14, job_titles_page_15, job_titles_page_16, job_titles_page_17, job_titles_page_18, job_titles_page_19, job_titles_page_20, job_titles_page_21, job_titles_page_22, job_titles_page_23, job_titles_page_24, job_titles_page_25, job_titles_page_26, job_titles_page_27, job_titles_page_28, job_titles_page_29, job_titles_page_30),
+  job_link = c(job_links, job_links_page_2, job_links_page_3, job_links_page_4, job_links_page_5, job_links_page_6, job_links_page_7, job_links_page_8, job_links_page_9, job_links_page_10, job_links_page_11, job_links_page_12, job_links_page_13, job_links_page_14, job_links_page_15, job_links_page_16, job_links_page_17, job_links_page_18, job_links_page_19, job_links_page_20, job_links_page_21, job_links_page_22, job_links_page_23, job_links_page_24, job_links_page_25, job_links_page_26, job_links_page_27, job_links_page_28, job_links_page_29, job_links_page_30),
+  company = c(companies, companies_page_2, companies_page_3, companies_page_4, companies_page_5, companies_page_6, companies_page_7, companies_page_8, companies_page_9, companies_page_10, companies_page_11, companies_page_12, companies_page_13, companies_page_14, companies_page_15, companies_page_16, companies_page_17, companies_page_18, companies_page_19, companies_page_20, companies_page_21, companies_page_22, companies_page_23, companies_page_24, companies_page_25, companies_page_26, companies_page_27, companies_page_28, companies_page_29, companies_page_30),
+  excerpt = c(excerpts, excerpts_page_2, excerpts_page_3, excerpts_page_4, excerpts_page_5, excerpts_page_6, excerpts_page_7, excerpts_page_8, excerpts_page_9, excerpts_page_10, excerpts_page_11, excerpts_page_12, excerpts_page_13, excerpts_page_14, excerpts_page_15, excerpts_page_16, excerpts_page_17, excerpts_page_18, excerpts_page_19, excerpts_page_20, excerpts_page_21, excerpts_page_22, excerpts_page_23, excerpts_page_24, excerpts_page_25, excerpts_page_26, excerpts_page_27, excerpts_page_28, excerpts_page_29, excerpts_page_30)
+)
+
+glimpse(jobs_table) # should show 1440 rows, 4 columns 
+
+# add a column with the full link and count the NAs. 
+
+jobs_table = jobs_table %>%
+  mutate(job_link = url_absolute(job_link, "https://remowork.life/jobs"))
+
+nrow(jobs_table) # should be 1440 rows 
+
+# count the missing values in each column
+sum(is.na(jobs_table$job_title)) #should be 0
+sum(is.na(jobs_table$job_link))
+sum(is.na(jobs_table$company))
+sum(is.na(jobs_table$excerpt))
+
+# Save the file with just the excerpts 
+write_csv(jobs_table, "jobs_table.csv")
+```
+
+## Step 4. Working with the job summaries.
+
+In this part, I worked on extracting the job summaries from the site links. Since the excerpt contains limited information about the job, I extracted additional details from the container “.jb-side-summary” with the help of AI.
+
+### 4.1. Select the job summary card (AI-assisted - reviewed by Nica)
+
+```{r pressure, echo=FALSE}
+
+jobs_table$job_summary = NA_character_ # creates a new column named job_summary
+jobs_table$summary_request_failed = NA # creates a new column named job_summary 
+
+safe_read_job_page <- possibly(read_html, otherwise = NULL)
+safe_html_element <- possibly(html_element, otherwise = NULL)
+safe_html_text <- possibly(html_text2, otherwise = NA_character_)
+
+for (row_number in 1:nrow(jobs_table)) {
+
+  # Read the detail page using its URL.
+  job_page_url <- jobs_table$job_link[row_number]
+  job_page <- safe_read_job_page(job_page_url)
+
+  # Select the element immediately after the "Job summary" heading.
+  job_summary_node <- safe_html_element(
+    job_page,
+    xpath = "//*[self::h1 or self::h2 or self::h3 or self::h4][normalize-space(.) = 'Job summary']/following-sibling::*[1]"
+  )
+
+  # Extract and tidy the summary text.
+  job_summary_value <- safe_html_text(job_summary_node)
+  job_summary_value <- str_squish(job_summary_value)
+
+  # Save the summary and record whether the page request failed.
+  jobs_table$job_summary[row_number] <- job_summary_value
+  jobs_table$summary_request_failed[row_number] <- is.null(job_page)
+
+  # Show progress, then wait before requesting the next page.
+  print(paste("Processed job", row_number, "of", nrow(jobs_table)))
+  Sys.sleep(2)
+}
+
+
+summary_batch_results = jobs_table %>% slice(1:nrow(jobs_table)) %>% select(job_title, job_link, job_summary, summary_request_failed)
+
+print(summary_batch_results$job_summary)
+sum(is.na(jobs_table$job_link)) # should be 0
+# Because I added pages 25-30 on Dec. 19, I had to rerun the code and save a new object for jobs_table. 
+sum(is.na(jobs_table$job_summary)) # This will show 1352 missing job summaries, but the important part here is running the batch from 1201 to 1440 since i already have the csv for the first 1200 jobs.
+
+# Set the requested row range.
+batch_start <- 1201
+batch_end <- min(1440, nrow(jobs_table))
+
+# Select only those rows.
+job_summary_batch <- jobs_table |>
+  slice(batch_start:batch_end)
+
+# Make page-reading and text-extraction errors return missing values.
+safe_read_job_page <- possibly(read_html, otherwise = NULL)
+safe_html_element <- possibly(html_element, otherwise = NULL)
+safe_html_text <- possibly(html_text2, otherwise = NA_character_)
+
+# Fetch the selected job pages.
+job_summary_pages <- map(
+  job_summary_batch$job_link,
+  safe_read_job_page
+)
+
+# Select the definition list inside the Job summary card.
+job_summary_nodes <- map(
+  job_summary_pages,
+  safe_html_element,
+  css = "div.jb-side-card.jb-side-summary"
+)
+
+# Extract and tidy the card text.
+job_summary_values <- map_chr(job_summary_nodes, safe_html_text)
+job_summary_values <- str_squish(job_summary_values)
+
+# Record which page requests failed.
+request_failed_batch <- map_lgl(job_summary_pages, is.null)
+
+# Save the new summaries only into rows 1201–1440.
+# Keep an existing summary if the new extraction returned NA.
+old_batch_summaries <- jobs_table$job_summary[batch_start:batch_end]
+
+jobs_table$job_summary[batch_start:batch_end] <- coalesce(
+  job_summary_values,
+  old_batch_summaries
+)
+
+# Save request-failure flags only for rows 1201–1440.
+jobs_table$summary_request_failed[batch_start:batch_end] <-
+  request_failed_batch
+
+# Check that the selected row count matches the number of extracted results.
+batch_row_check <- tibble(
+  stage = c("selected rows", "extracted results"),
+  rows = c(nrow(job_summary_batch), length(job_summary_values))
+)
+
+print(batch_row_check)
+
+# Report request failures and missing card text for this batch.
+batch_check <- tibble(
+  start_row = batch_start,
+  end_row = batch_end,
+  request_failures = sum(request_failed_batch),
+  missing_summary_text = sum(
+    is.na(job_summary_values) | job_summary_values == ""
+  )
+)
+
+print(batch_check)
+
+```
+
+### 4.2 Combine the old and new jobs_table (AI-assisted - reviewed by: Nica)
+
+```{r pressure, echo=FALSE}
+
+{r pressure, echo=FALSE}
+
+# Load the dataset with just 1200 items 
+
+jobs_table_2 = read_csv(file.path(data_dir, "jobs_table_2.csv"))
+
+
+# Check the size and available summaries in the source and target tables.
+source_summary_present <- !is.na(jobs_table_2$job_summary) &
+  jobs_table_2$job_summary != ""
+
+target_summary_present <- !is.na(jobs_table$job_summary) &
+  jobs_table$job_summary != ""
+
+summary_availability_check <- tibble(
+  dataset = c("jobs_table_2: trusted source", "jobs_table: target"),
+  rows = c(nrow(jobs_table_2), nrow(jobs_table)),
+  usable_summaries = c(
+    sum(source_summary_present),
+    sum(target_summary_present)
+  )
+)
+
+print(summary_availability_check)
+
+# Build a lookup from the trusted source, keeping only usable summaries and keys.
+lookup_rows_before <- nrow(jobs_table_2)
+
+summary_lookup_source <- jobs_table_2 |>
+  filter(
+    !is.na(job_title),
+    !is.na(job_link),
+    !is.na(job_summary),
+    job_summary != ""
+  ) |>
+  select(
+    job_title,
+    job_link,
+    job_summary_from_old = job_summary
+  )
+
+# Check whether a title/link pair has conflicting summaries in the source.
+summary_versions <- summary_lookup_source |>
+  distinct(job_title, job_link, job_summary_from_old) |>
+  count(job_title, job_link, name = "summary_versions")
+
+summary_conflicts <- summary_versions |>
+  filter(summary_versions > 1)
+
+print(summary_conflicts, n = Inf)
+
+# Keep one lookup row per title/link pair after checking for conflicts.
+summary_lookup <- summary_lookup_source |>
+  distinct(job_title, job_link, .keep_all = TRUE)
+
+# Show the row counts before filtering and after making the lookup unique.
+lookup_row_check <- tibble(
+  stage = c(
+    "rows in trusted source",
+    "rows with keys and usable summaries",
+    "unique title/link lookup rows"
+  ),
+  rows = c(
+    lookup_rows_before,
+    nrow(summary_lookup_source),
+    nrow(summary_lookup)
+  )
+)
+
+print(lookup_row_check)
+
+# Join the trusted summaries onto the 1,440-row target table.
+target_rows_before <- nrow(jobs_table)
+
+jobs_table_joined <- jobs_table |>
+  left_join(
+    summary_lookup,
+    by = c("job_title", "job_link")
+  )
+
+target_rows_after_join <- nrow(jobs_table_joined)
+
+# Use the trusted summary and keep the target summary 
+jobs_table_complete <- jobs_table_joined |>
+  mutate(
+    job_summary = coalesce(job_summary_from_old, job_summary)
+  ) |>
+  select(-job_summary_from_old) # contains all the items scraped.
+ 
+# Check whether the join preserved the target row count.
+join_row_check <- tibble(
+  stage = c("target before join", "target after join"),
+  rows = c(target_rows_before, target_rows_after_join)
+)
+
+print(join_row_check)
+
+# Find target rows with no matching usable summary in the trusted source.
+unmatched_rows <- jobs_table |>
+  anti_join(
+    summary_lookup,
+    by = c("job_title", "job_link")
+  )
+
+unmatched_check <- tibble(
+  target_rows_without_source_summary = nrow(unmatched_rows)
+)
+
+print(unmatched_check)
+
+# Inspect a few unmatched rows.
+unmatched_examples <- unmatched_rows |>
+  select(job_title, job_link, job_summary) |>
+  slice_head(n = 10)
+
+print(unmatched_examples)
+
+write_csv(jobs_table_complete, "jobs_table_complete.csv")
+
+```
+
+## Step 5. Cleaning the data (AI-assisted - reviewed by: Nica)
+
+### 5.1. Use regex to separate individual categories.
+
+```{r pressure, echo=FALSE}
+
+# Use the combined metadata text as the source for each extraction.
+job_summary_text <- jobs_table_complete$job_summary
+
+# Extract each field up to its next label or expected boundary.
+company_match <- str_match(
+  job_summary_text,
+  "(?s)Company\\s+(.*?)\\s+Location\\b"
+)
+location_match <- str_match(
+  job_summary_text,
+  "(?s)Location\\s+(.*?)\\s+Work Type\\b"
+)
+work_type_match <- str_match(
+  job_summary_text,
+  "(?s)Work Type\\s+(.*?)\\s+Posted on\\b"
+)
+posted_on_match <- str_match(
+  job_summary_text,
+  "(?s)Posted on\\s+(.*?)\\s+Employment\\b"
+)
+
+# Stop Employment before optional Schedule or the next metadata field.
+employment_match <- str_match(
+  job_summary_text,
+  "(?s)Employment\\s+(.*?)(?=\\s+(?:Schedule\\b|Languages?\\b|Category\\b|Salary\\b)|$)"
+)
+
+# Accept either Language or Languages, and stop before optional extra text.
+language_match <- str_match(
+  job_summary_text,
+  "(?s)Languages?\\s+(.*?)(?=\\s+(?:Not available in\\b|Area\\b|Category\\b|Salary\\b)|$)"
+)
+
+# Let Category run to Salary, or to the end when Salary is absent.
+category_match <- str_match(
+  job_summary_text,
+  "(?s)Category\\s+(.*?)(?=\\s+Salary\\b|$)"
+)
+
+# Extract Salary when the label is present.
+salary_match <- str_match(
+  job_summary_text,
+  "(?s)Salary\\s+(.*?)\\s*$"
+)
+
+# Tidy the captured values; missing captures remain NA.
+company_regex <- str_squish(company_match[, 2])
+location_regex <- str_squish(location_match[, 2])
+work_type_regex <- str_squish(work_type_match[, 2])
+posted_on_regex <- str_squish(posted_on_match[, 2])
+employment_regex <- str_squish(employment_match[, 2])
+language_regex <- str_squish(language_match[, 2])
+category_regex <- str_squish(category_match[, 2])
+salary_regex <- str_squish(salary_match[, 2])
+
+# Record the row count before adding the new columns.
+rows_before <- nrow(jobs_table_complete)
+
+# Add the new results in separate columns to preserve the current parsed columns.
+jobs_table_complete <- jobs_table_complete |>
+  mutate(
+    company_regex = company_regex,
+    location_regex = location_regex,
+    work_type_regex = work_type_regex,
+    posted_on_regex = posted_on_regex,
+    employment_regex = employment_regex,
+    language_regex = language_regex,
+    category_regex = category_regex,
+    salary_regex = salary_regex
+  )
+
+# Check that extraction did not change the number of rows.
+rows_after <- nrow(jobs_table_complete)
+
+row_check <- tibble(
+  stage = c("before extraction", "after extraction"),
+  rows = c(rows_before, rows_after)
+)
+
+print(row_check)
+
+# Count extracted and missing values for each field.
+extracted_counts <- c(
+  sum(!is.na(company_regex)),
+  sum(!is.na(location_regex)),
+  sum(!is.na(work_type_regex)),
+  sum(!is.na(posted_on_regex)),
+  sum(!is.na(employment_regex)),
+  sum(!is.na(language_regex)),
+  sum(!is.na(category_regex)),
+  sum(!is.na(salary_regex))
+)
+
+```
+
+### 5.2 Remove bad separators.
+
+```{r pressure, echo=FALSE}
+
+# Store the exact mis-decoded sequence so it can be matched literally.
+bad_separator <- "\u00e2\u0080\u00ba"
+
+# Count categories containing the sequence before replacing it.
+bad_separator_count_before <- sum(
+  str_detect(jobs_table_complete$category, fixed(bad_separator)),
+  na.rm = TRUE
+)
+
+# Replace each occurrence with the correct separator.
+jobs_table_complete <- jobs_table_complete |>
+  mutate(
+    category = str_replace_all(category_regex, fixed(bad_separator), "\u203a")
+  )
+
+# Count remaining occurrences to verify the replacement.
+bad_separator_count_after <- sum(
+  str_detect(jobs_table_complete$category_regex, fixed(bad_separator)),
+  na.rm = TRUE
+)
+
+# Print the before-and-after check.
+separator_check <- tibble(
+  stage = c("before replacement", "after replacement"),
+  categories_with_bad_separator = c(
+    bad_separator_count_before,
+    bad_separator_count_after
+  )
+)
+
+print(separator_check)
+
+# Inspect a few category values after replacement.
+category_examples <- jobs_table_complete |>
+  select(category) |>
+  slice_head(n = 5)
+
+print(category_examples)
+```
+
+### 5.3 Clean the category column
+
+```{r pressure, echo=FALSE}
+
+# Split each category at "›" into three parts.
+category_parts <- str_split_fixed(jobs_table$category, "›", n = 3)
+
+# Remove extra spaces around each part.
+category_level_1 <- str_trim(category_parts[, 1])
+category_level_2 <- str_trim(category_parts[, 2])
+category_level_3 <- str_trim(category_parts[, 3])
+
+# Convert empty parts to NA for categories with fewer than three levels.
+category_level_1 <- na_if(category_level_1, "")
+category_level_2 <- na_if(category_level_2, "")
+category_level_3 <- na_if(category_level_3, "")
+
+# Record the row count before adding the new columns.
+rows_before <- nrow(jobs_table)
+
+# Add the three category levels while keeping the original category column.
+jobs_table <- jobs_table |>
+  mutate(
+    category_level_1 = category_level_1,
+    category_level_2 = category_level_2,
+    category_level_3 = category_level_3
+  )
+
+# Check that the row count did not change.
+rows_after <- nrow(jobs_table)
+
+row_check <- tibble(
+  stage = c("before splitting", "after splitting"),
+  rows = c(rows_before, rows_after)
+)
+
+print(row_check)
+
+# Inspect a few original categories alongside their split parts.
+category_examples <- jobs_table |>
+  select(category, category_level_1, category_level_2, category_level_3) |>
+  slice_head(n = 5)
+
+print(category_examples)
+```
+
+### 5.4. Clean the salary column. (AI-assisted - reviewed by: Nica)
+
+```{r pressure, echo=FALSE}
+
+
+# Keep the original text and correct the mis-decoded dash and euro symbol.
+salary_clean <- jobs_table_complete$salary_regex
+salary_clean <- str_replace_all(
+  salary_clean,
+  fixed("\u00e2\u0080\u0093"),
+  "\u2013"
+)
+salary_clean <- str_replace_all(
+  salary_clean,
+  fixed("\u00e2\u0082\u00ac"),
+  "\u20ac"
+)
+
+# Capture the two amounts when the salary is a range.
+salary_range_match <- str_match(
+  salary_clean,
+  "([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*(?:\u2013|-|to)\\s*(?:CA\\$|US\\$|\\$|\u20ac|£)?\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)"
+)
+
+# Capture one amount for single-rate, per-task, or one-time salaries.
+salary_single_match <- str_match(
+  salary_clean,
+  "^(?:CA\\$|US\\$|\\$|\u20ac|£)?\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)"
+)
+
+# Use the first range amount, or the single amount when there is no range.
+salary_min_text <- coalesce(
+  salary_range_match[, 2],
+  salary_single_match[, 2]
+)
+
+# Keep the second amount only when the salary is a range.
+salary_max_text <- salary_range_match[, 3]
+
+# Convert captured amount strings to numbers.
+salary_min <- parse_number(salary_min_text)
+salary_max <- parse_number(salary_max_text)
+
+# Extract the currency symbol and pay basis as text.
+salary_currency <- str_extract(
+  salary_clean,
+  "CA\\$|US\\$|\\$|\u20ac|£"
+)
+
+salary_unit <- str_extract(
+  salary_clean,
+  "/hr\\b|/yr\\b|/mo\\b|one-time\\b|per\\s+[[:alpha:]]+(?:\\s+[[:alpha:]]+)*"
+)
+
+# Record the row count before adding the parsed columns.
+rows_before <- nrow(jobs_table_complete)
+
+# Add parsed values while retaining the original salary column.
+jobs_table_complete <- jobs_table_complete |>
+  mutate(
+    salary_clean = salary_clean,
+    salary_min = salary_min,
+    salary_max = salary_max,
+    salary_currency = salary_currency,
+    salary_unit = salary_unit
+  )
+
+# Check that parsing did not change the number of rows.
+rows_after <- nrow(jobs_table_complete)
+
+salary_row_check <- tibble(
+  stage = c("before parsing", "after parsing"),
+  rows = c(rows_before, rows_after)
+)
+
+print(salary_row_check)
+
+# Inspect the original and parsed values.
+salary_examples <- jobs_table_complete |>
+  select(salary_regex, salary_clean, salary_min, salary_max, salary_currency, salary_unit) |>
+  slice_head(n = 10)
+
+print(salary_examples)
+```
+
+## Step 6. Filter "AI and Data Training" jobs.
+
+***The main analytical interest are the AI and Data Training jobs from Remowork, so I filtered it out from the scraped data. This dataset should contain 605 items, which became the main dataset.***
+
+```{r pressure, echo=FALSE}
+
+AI_jobs_clean = jobs_table_complete %>%
+  # leave out the "AI & Data Training" 
+  filter(category_level_1 == "AI & Data Training") %>%
+  select(job_title, job_link, company, company_regex, excerpt, location_regex,
+    job_summary, work_type_regex, posted_on_regex, employment_regex,
+    category_level_1, category_level_2, category_level_3,
+    salary_min, salary_max, salary_currency, salary_unit
+  ) 
+
+nrow(AI_jobs_clean) # Should be 605 items 
+
+write_csv(AI_jobs_clean, 
+          "AI_jobs_clean.csv") # export the file into csv
+```
+
+## Step 7. Visualization
+
+### 7.1. Set up the news theme.
+
+```{r pressure, echo=FALSE}
+
+news_theme = theme_minimal(base_size = 13) +
+  theme(
+    plot.title.position   = "plot",   # title aligned with the left edge of the chart
+    plot.caption.position = "plot",   # source too
+    plot.title    = element_text(face = "bold", size = 12),
+    plot.subtitle = element_text(colour = "#2E1F15", size = 8),
+    plot.caption  = element_text(colour = "grey35", hjust = 0),   # source on the left
+    panel.grid.minor   = element_blank(),   # no small gridlines
+    panel.grid.major.x = element_blank()    # no vertical gridlines: years are clear enough
+  )
+```
+
+### 7.2. Bar chart for company count.
+
+```{r pressure, echo=FALSE}
+
+AI_jobs_clean = AI_jobs_clean %>% 
+  mutate(posted_on = as.Date(posted_on_regex, format = "%B %d, %Y")) #conevert the date into year-month-date
+
+company_count = AI_jobs_clean %>% 
+  count(company, name = "company_count") # create a subset with the count of job posts per company medi
+
+company_count = company_count %>% arrange(desc(company_count)) # sort in descending order 
+
+top_30_companies = company_count %>% slice_max(order_by = company_count, n = 30, with_ties = F) %>% arrange(desc(company_count)) # pick the top 30 companies to fit in the plot
+
+top_30_companies <- top_30_companies %>% 
+  mutate(company = recode(company, "NuitÃ©e" = "Nuitée")) # rename the company name with bad characters 
+
+company_plot = ggplot(top_30_companies, aes(x = company, y = company_count)) +
+  geom_col(aes(fill = company == "Micro1"), width = 0.5) +
+  scale_fill_manual(
+    values = c("TRUE" = "#1F5955", "FALSE" = "grey75")
+  ) +
+  coord_flip() +
+  labs(
+    title = "Top 30 companies with AI and data training job posts scraped between Dec. 6 and 19",
+    subtitle = "Micro1, a start-up led by Ali Ansari, accounted for 38% of the 605 listings scraped.",
+    caption = "Source: Data collected from Remowork",
+    x = NULL,
+    y = NULL
+  ) +
+  news_theme +
+  theme(
+    axis.text.y = element_text(size = 9),
+    axis.text.x = element_text(size = 9),
+    legend.position = "none", 
+    plot.background = element_rect(fill = "#f4ead5", colour = NA),
+  panel.background = element_rect(fill = "#f4ead5", colour = NA)
+  )
+
+company_plot
+
+232/605*100 # calculate the percentage of Micro1 job postings for reporting purposes
+
+# convert into image 
+ggsave("company_plot.png", plot = company_plot)
+
+# converting the chart to HTML
+company_plot_html <- plotly::ggplotly(company_plot)
+
+htmlwidgets::saveWidget(
+  company_plot_html,
+  "company_plot.html",
+  selfcontained = TRUE
+)
+```
+
+### 7.3. Dumbbell chart for minimum and maximum salaries (AI-assisted - reviewed by: Nica)
+
+***I used the dumbbell chart to show the average min and max salaries in the job posts.***
+
+```{r pressure, echo=FALSE}
+
+# First, I calculate the mean salaries 
+
+mean(AI_jobs_clean$salary_min, na.rm = T) # 76.01
+median(AI_jobs_clean$salary_min, na.rm = T) # 50
+
+mean(AI_jobs_clean$salary_max, na.rm = T) # 119.58
+median(AI_jobs_clean$salary_max, na.rm = T) # 120
+
+sum(is.na(AI_jobs_clean$salary_min)) # 79
+sum(is.na(AI_jobs_clean$salary_max)) # 325
+
+# Count missing values in each salary column to see how many records lack an endpoint.
+missing_summary <- AI_jobs_clean %>% 
+  mutate(
+    min_missing = is.na(salary_min),
+    max_missing = is.na(salary_max)
+  ) %>% 
+  summarise(
+    rows = n(),
+    missing_min = sum(min_missing),
+    missing_max = sum(max_missing)
+  )
+print(missing_summary)
+
+# Inspect complete records where the stated minimum is greater than the stated maximum.
+inverted_rows = AI_jobs_clean %>% 
+  filter(
+    !is.na(salary_min),
+    !is.na(salary_max),
+    salary_min > salary_max
+  ) %>% 
+  select(category_level_2, salary_min, salary_max)
+
+print(inverted_rows, n = Inf)
+
+# Keep only records that report both endpoints, so both averages use the same jobs.
+rows_before_complete <- nrow(AI_jobs_clean)
+
+complete_salary_pairs = AI_jobs_clean %>% 
+  filter(!is.na(salary_min), !is.na(salary_max))
+
+rows_after_complete <- nrow(complete_salary_pairs)
+
+complete_case_counts <- tibble(
+  stage = c("Before requiring both salaries", "After requiring both salaries"),
+  rows = c(rows_before_complete, rows_after_complete)
+)
+print(complete_case_counts) # only 280 have both a salary min and salary max 
+
+# Exclude inverted ranges from the chart summary and show how many were removed.
+
+rows_before_range_check <- nrow(complete_salary_pairs)
+
+valid_salary_pairs <- complete_salary_pairs |>
+  filter(salary_min <= salary_max) # contains the valid salary pairs for analysis
+
+
+rows_after_range_check <- nrow(valid_salary_pairs)
+
+range_check_counts <- tibble(
+  stage = c("Complete salary pairs", "Complete, non-inverted pairs"),
+  rows = c(rows_before_range_check, rows_after_range_check)
+)
+print(range_check_counts)
+
+# Recalculate both category averages from the same valid records and retain the sample size.
+salary_summary = valid_salary_pairs %>% 
+  group_by(category_level_2) %>% 
+  summarise(
+    salary_min = mean(salary_min),
+    salary_max = mean(salary_max),
+    n_paired = n(),
+    .groups = "drop"
+  )
+
+print(salary_summary, n = Inf)
+
+write.csv(salary_summary, "salary_summary.csv")
+
+# Get the actual figures 
+mean(salary_summary$salary_min) # 57.03856
+mean(salary_summary$salary_max) # 105.6598
+
+# If we include all 
+mean(AI_jobs_clean$salary_min, na.rm = T) # 76.01266
+mean(AI_jobs_clean$salary_max, na.rm = T) # 119.5821
+
+salary_summary <- salary_summary %>%
+  mutate(
+    hover_range = paste0(
+      "<b>", category_level_2, "</b>",
+      "<br>Average minimum: ", round(salary_min, 2),
+      "<br>Average maximum: ", round(salary_max, 2),
+      "<br>Postings with both endpoints: ", n_paired
+    ),
+    hover_min = paste0(hover_range, "<br>Point: Average minimum"),
+    hover_max = paste0(hover_range, "<br>Point: Average maximum")
+  )
+
+
+all_salary <- ggplot(salary_summary, aes(y = category_level_2)) +
+  geom_segment(
+    aes(
+      x = salary_min,
+      xend = salary_max,
+      yend = category_level_2,
+      text = hover_range
+    ),
+    color = "grey60"
+  ) +
+  geom_point(
+    aes(x = salary_min, color = "Average minimum", text = hover_min),
+    size = 2
+  ) +
+  geom_point(
+    aes(x = salary_max, color = "Average maximum", text = hover_max),
+    size = 2
+  ) +
+
+  # set the colors for the two salary endpoints.
+  scale_color_manual(
+    values = c(
+      "Average minimum" = "#1f5955",
+      "Average maximum" = "#E0A52B"
+    )
+  ) +
+
+  # set the domain categories into alphabetical order
+  scale_y_discrete(
+    limits = rev(sort(unique(salary_summary$category_level_2)))
+  ) +
+
+  # add the chart title, the subtitle, the source, and the methodology note
+  labs(
+    title = "Differences in advertised compensation rates across domains",
+    subtitle = "This chart shows average minimum and maximum salaries for listings reporting both endpoints.",
+    x = "Average listed salary",
+    y = "Specific domain",
+    color = "Salary endpoint"
+  ) +
+
+  # include the chart theme and set the background and axis-title font sizes.
+  news_theme +
+  theme(
+    plot.background = element_rect(fill = "#f4ead5", colour = NA),
+    panel.background = element_rect(fill = "#f4ead5", colour = NA),
+    axis.title.x = element_text(size = 12),
+    axis.title.y = element_text(size = 12)
+  )
+
+
+all_salary # check the style 
+
+# to fix the captions in one line 
+
+salary_caption <- paste(
+  "Source: Data collected from Remowork",
+  "Note: Averages for each domain category use only",
+  "listings that reported both salary endpoints.",
+  "Listings that reported only one endpoint were excluded.",
+  "The number of included listings varies by category.",
+  sep = "\n"
+)
+
+# replace the caption on the existing plot with the multiline version.
+all_salary <- all_salary + labs(caption = salary_caption)
+
+
+# Save the plot as an image 
+ggsave("salary_plot.png", plot = all_salary)
+
+## 
+
+# In this part, I try to turn the the chart into an interactive plot. Using wordpress, I was able to use Github to host the plot, but it did not match the style of my website. 
+
+interactive_salary <- ggplotly(
+  all_salary,
+  tooltip = "text",
+  height = 950
+) %>%
+  layout(
+    autosize = TRUE,
+    plot_bgcolor = "#f4ead5",
+    paper_bgcolor = "#f4ead5",
+    title = list(
+      text = paste0(
+        "Differences in advertised compensation rates<br>across domains",
+        "<br><sup>This chart shows the average minimum and maximum salaries<br>for postings reporting both endpoints.</sup>",
+        "<br><span style='font-size:11px;color:#666'>Source: Data collected from Remowork</span>"
+      ),
+      x = 0.02,
+      xanchor = "left"
+    ),
+    margin = list(l = 170, r = 210, t = 150, b = 90),
+    xaxis = list(title = list(standoff = 15)),
+    yaxis = list(title = list(standoff = 15)),
+    legend = list(
+      x = 1.02, y = 0.5,
+      xanchor = "left", yanchor = "middle"
+    )
+  ) %>%
+  plotly::config(responsive = TRUE)
+
+interactive_salary
+
+# Save the updated chart as the GitHub Pages homepage.
+htmlwidgets::saveWidget(
+  widget = interactive_salary,
+  file = "index.html",
+  selfcontained = TRUE
+)
+
+# Give the title, subtitle, and source separate lines and styles.
+interactive_salary <- plotly::layout(
+  interactive_salary,
+  title = list(
+    text = paste0(
+      "Differences in advertised compensation rates<br>across domains",
+      "<br><span style='font-size:15px;font-weight:normal'>This chart shows the average minimum and maximum salaries<br>for postings reporting both endpoints.</span>",
+      "<br><span style='font-size:12px;color:#666'>Source: Data collected from Remowork</span>"
+    ),
+    x = 0.02,
+    xanchor = "left",
+    y = 0.98,
+    yanchor = "top",
+    font = list(
+      family = "Arial, Helvetica, sans-serif",
+      size = 24,
+      color = "#30251f"
+    )
+  ),
+  margin = list(l = 170, r = 210, t = 150, b = 90)
+)
+
+interactive_salary
+
+# Save the revised chart for the github page
+htmlwidgets::saveWidget(
+  widget = interactive_salary,
+  file = "index.html",
+  selfcontained = TRUE
+)
+```
+
+#### 7.3.1. Calculating the minimum and maximum salaries for Micro1 jobs.
+
+I also calcualted the average minimum and maximum salaries for the 232 Micro1 jobs to see if there are any substantial differences from the overall averages.
+
+```{r pressure, echo=FALSE}
+
+micro1_jobs = AI_jobs_clean %>% filter(company == "Micro1")
+
+complete_micro1_pairs = micro1_jobs %>% 
+  filter(!is.na(salary_min), !is.na(salary_max))
+
+valid_micro1_pairs <- complete_micro1_pairs %>% 
+  filter(salary_min <= salary_max)
+
+micro1_salary = valid_micro1_pairs %>% group_by(category_level_2) %>% summarise(
+  salary_min = mean(salary_min),
+  salary_max = mean(salary_max),
+  n_paired = n(),
+  .groups = "drop"
+)
+
+micro1_salary_plot = ggplot(micro1_salary, aes(y = category_level_2)) +
+  geom_segment(
+    aes(
+      x = salary_min,
+      xend = salary_max,
+      yend = category_level_2
+    ),
+    color = "grey60"
+  ) +
+  geom_point(aes(x = salary_min, color = "Average minimum"), size = 2) +
+  geom_point(aes(x = salary_max, color = "Average maximum"), size = 2) +
+  scale_color_manual(
+    values = c(
+      "Average minimum" = "#1f5955",
+      "Average maximum" = "#E0A52B"
+    )
+  ) +
+  labs(
+    x = "Average listed salary for Micro1 jobs",
+    y = "Category level 2",
+    color = "Salary endpoint",
+    title = "Average salary ranges by category"
+  )
+
+micro1_salary_plot
+
+ggsave("micro1_salary_plot.png", plot = micro1_salary_plot)
+
+# Get the actual figures 
+mean(micro1_salary$salary_min) # 54.53877
+mean(micro1_salary$salary_max) # 93.89451
+
+# If we include all 
+mean(micro1_jobs$salary_min, na.rm = T) # 76.62963
+median(micro1_jobs$salary_min, na.rm = T) # 60
+mean(micro1_jobs$salary_max, na.rm = T) # 117.4208
+median(micro1_jobs$salary_max, na.rm = T) # 120
+
+```
+
+### 7.4 Calculate the number of contract work.
+
+```{r pressure, echo=FALSE}
+
+work_type = AI_jobs_clean %>% 
+  count(work_type_regex, name = "work_type_count") # create a subset with the count of work_types
+
+46/605 * 100
+
+write_csv(work_type, "work_type.csv")
+
+```
+
+## Step 8. Closing all connections when it slows down.
+
+```{r pressure, echo=FALSE}
+
+connection_report <- showConnections(all = TRUE)
+print(connection_report)
+
+# free open connections after any file writing is finished.
+closeAllConnections()
+
+```
+
+## MISC. INFORMATION.
+
+In this part, I show the codes where I failed to get a substantial amount of scrapes for my analysis. This involves the job description and who can apply cards on the Remowork links.
+
+### 0.1 Select the job description (AI-assisted - reviewed by: Nica)
+
+```{r pressure, echo=FALSE}
+
+# Count all jobs so you can compare the full table with this batch 
+rows_before <- nrow(jobs_table)
+
+# Select the first listing page's 48 jobs; this does not remove rows from jobs_table.
+jobs_batch_1 <- jobs_table |>
+  slice(1:48)
+
+# Check how many jobs are in the batch.
+rows_after <- nrow(jobs_batch_1)
+
+batch_1_row_check <- tibble(
+  stage = c("full table", "first batch"),
+  rows = c(rows_before, rows_after)
+)
+
+print(batch_1_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_1_requests <- map(jobs_batch_1$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_1_responses <- map(batch_1_requests, safe_req_perform)
+
+# Return NULL when a response has no readable body.
+safe_resp_body_raw <- possibly(httr2::resp_body_raw, otherwise = NULL)
+
+# Extract the downloaded HTML bodies.
+batch_1_bodies <- map(batch_1_responses, safe_resp_body_raw)
+
+# Parse each body; keep an unavailable page as NULL rather than stopping the batch.
+safe_read_html <- possibly(read_html, otherwise = NULL)
+batch_1_pages <- map(batch_1_bodies, safe_read_html)
+
+# Select the description element from each page.
+safe_html_element <- possibly(html_element, otherwise = NULL)
+batch_1_description_nodes <- map(
+  batch_1_pages,
+  safe_html_element,
+  css = ".jb-detail-body-content"
+)
+
+# Extract description text; use NA when a page or selector is unavailable.
+safe_html_text <- possibly(html_text2, otherwise = NA_character_)
+batch_1_descriptions <- map_chr(
+  batch_1_description_nodes,
+  safe_html_text
+)
+
+# Add descriptions and a request-failure flag to the batch without dropping jobs.
+jobs_batch_1 <- jobs_batch_1 |>
+  mutate(
+    description = batch_1_descriptions,
+    request_failed = map_lgl(batch_1_responses, is.null)
+  )
+
+print(jobs_batch_1) # important for merging
+
+# Summarise failed requests and missing descriptions for this batch.
+batch_1_summary <- jobs_batch_1 |>
+  summarise(
+    rows = n(),
+    failed_requests = sum(request_failed),
+    missing_descriptions = sum(is.na(description))
+  )
+
+print(batch_1_summary)
+
+# Inspect jobs whose request failed or whose description was not found.
+batch_1_issues <- jobs_batch_1 |>
+  filter(request_failed | is.na(description)) |>
+  select(job_title, job_link, request_failed, description)
+
+print(batch_1_issues, n = Inf, width = Inf)
+
+## batch 2 -- on my own
+
+# Count all jobs so you can compare the full table with this batch.
+rows_before <- nrow(jobs_table)
+
+# Select the first listing page's 48 jobs; this does not remove rows from jobs_table.
+jobs_batch_2 <- jobs_table |>
+  slice(49:96)
+
+library(tidyverse)
+
+# Check how many jobs are in the batch.
+rows_after_2 <- nrow(jobs_batch_2)
+
+batch_2_row_check <- tibble(
+  stage = c("full table", "second batch"),
+  rows = c(rows_before, rows_after_2)
+)
+
+print(batch_2_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_2_requests <- map(jobs_batch_2$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform_2 <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_2_responses <- map(batch_2_requests, safe_req_perform_2)
+
+# Return NULL when a response has no readable body.
+safe_resp_body_raw_2 <- possibly(httr2::resp_body_raw, otherwise = NULL)
+
+# Extract the downloaded HTML bodies.
+batch_2_bodies <- map(batch_2_responses, safe_resp_body_raw_2)
+
+# Parse each body; keep an unavailable page as NULL rather than stopping the batch.
+safe_read_html_2 <- possibly(read_html, otherwise = NULL)
+batch_2_pages <- map(batch_2_bodies, safe_read_html_2)
+
+# Select the description element from each page.
+safe_html_element_2 <- possibly(html_element, otherwise = NULL)
+
+batch_2_description_nodes <- map(
+  batch_2_pages,
+  safe_html_element_2,
+  css = ".jb-detail-body-content"
+)
+
+# Extract description text; use NA when a page or selector is unavailable.
+
+safe_html_text_2 <- possibly(html_text2, otherwise = NA_character_)
+
+batch_2_descriptions <- map_chr(
+  batch_2_description_nodes,
+  safe_html_text_2
+)
+
+# Add descriptions and a request-failure flag to the batch without dropping jobs.
+jobs_batch_2 <- jobs_batch_2 |>
+  mutate(
+    description = batch_2_descriptions,
+    request_failed = map_lgl(batch_2_responses, is.null)
+  )
+
+print(jobs_batch_2) # important for merging
+
+# Summarise failed requests and missing descriptions for this batch.
+batch_2_summary <- jobs_batch_2 |>
+  summarise(
+    rows = n(),
+    failed_requests = sum(request_failed),
+    missing_descriptions = sum(is.na(description))
+  )
+
+print(batch_2_summary)
+
+# Inspect jobs whose request failed or whose description was not found.
+batch_2_issues <- jobs_batch_2 |>
+  filter(request_failed | is.na(description)) |>
+  select(job_title, job_link, request_failed, description)
+
+print(batch_2_issues, n = Inf, width = Inf)
+
+
+## batch 3 -- on my own 
+# Select the first listing page's 48 jobs; this does not remove rows from jobs_table.
+jobs_batch_3 <- jobs_table |>
+  slice(97:145)
+
+# Check how many jobs are in the batch.
+rows_after_3 <- nrow(jobs_batch_3)
+
+batch_3_row_check <- tibble(
+  stage = c("full table", "third batch"),
+  rows = c(rows_before, rows_after_3)
+)
+
+print(batch_3_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_3_requests <- map(jobs_batch_3$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform_3 <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_3_responses <- map(batch_3_requests, safe_req_perform_3)
+
+# Return NULL when a response has no readable body.
+safe_resp_body_raw_3 <- possibly(httr2::resp_body_raw, otherwise = NULL)
+
+# Extract the downloaded HTML bodies.
+batch_3_bodies <- map(batch_3_responses, safe_resp_body_raw_3)
+
+# Parse each body; keep an unavailable page as NULL rather than stopping the batch.
+safe_read_html_3 <- possibly(read_html, otherwise = NULL)
+batch_3_pages <- map(batch_3_bodies, safe_read_html_3)
+
+
+library(rvest)
+
+# Select the description element from each page.
+safe_html_element_3 <- possibly(html_element, otherwise = NULL)
+
+batch_3_description_nodes <- map(
+  batch_3_pages,
+  safe_html_element_3,
+  css = ".jb-detail-body-content"
+)
+
+# Extract description text; use NA when a page or selector is unavailable.
+
+safe_html_text_3 <- possibly(html_text2, otherwise = NA_character_)
+
+batch_3_descriptions <- map_chr(
+  batch_3_description_nodes,
+  safe_html_text_3
+)
+
+# Add descriptions and a request-failure flag to the batch without dropping jobs.
+jobs_batch_3 <- jobs_batch_3 |>
+  mutate(
+    description = batch_3_descriptions,
+    request_failed = map_lgl(batch_3_responses, is.null)
+  )
+
+print(jobs_batch_3) # important for merging
+
+# Summarise failed requests and missing descriptions for this batch.
+batch_3_summary <- jobs_batch_3 |>
+  summarise(
+    rows = n(),
+    failed_requests = sum(request_failed),
+    missing_descriptions = sum(is.na(description))
+  )
+
+print(batch_3_summary)
+
+# Inspect jobs whose request failed or whose description was not found.
+batch_3_issues <- jobs_batch_3 |>
+  filter(request_failed | is.na(description)) |>
+  select(job_title, job_link, request_failed, description)
+
+print(batch_3_issues, n = Inf, width = Inf)
+
+
+## batch 4 -- on my own 
+
+# Select the first listing page's 48 jobs; this does not remove rows from jobs_table.
+jobs_batch_4 <- jobs_table |>
+  slice(146:193)
+
+# Check how many jobs are in the batch.
+rows_after_4 <- nrow(jobs_batch_4)
+
+batch_4_row_check <- tibble(
+  stage = c("full table", "fourth batch"),
+  rows = c(rows_before, rows_after_4)
+)
+
+print(batch_4_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_4_requests <- map(jobs_batch_4$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform_4 <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_4_responses <- map(batch_4_requests, safe_req_perform_4)
+
+# Return NULL when a response has no readable body.
+safe_resp_body_raw_4 <- possibly(httr2::resp_body_raw, otherwise = NULL)
+
+# Extract the downloaded HTML bodies.
+batch_4_bodies <- map(batch_4_responses, safe_resp_body_raw_4)
+
+# Parse each body; keep an unavailable page as NULL rather than stopping the batch.
+safe_read_html_4 <- possibly(read_html, otherwise = NULL)
+batch_4_pages <- map(batch_4_bodies, safe_read_html_4)
+
+# Select the description element from each page.
+safe_html_element_4 <- possibly(html_element, otherwise = NULL)
+
+batch_4_description_nodes <- map(
+  batch_4_pages,
+  safe_html_element_4,
+  css = ".jb-detail-body-content"
+)
+
+# Extract description text; use NA when a page or selector is unavailable.
+
+safe_html_text_4 <- possibly(html_text2, otherwise = NA_character_)
+
+batch_4_descriptions <- map_chr(
+  batch_4_description_nodes,
+  safe_html_text_4
+)
+
+# Add descriptions and a request-failure flag to the batch without dropping jobs.
+jobs_batch_4 <- jobs_batch_4 |>
+  mutate(
+    description = batch_4_descriptions,
+    request_failed = map_lgl(batch_4_responses, is.null)
+  )
+
+print(jobs_batch_4) # important for merging
+
+# Summarise failed requests and missing descriptions for this batch.
+batch_4_summary <- jobs_batch_4 |>
+  summarise(
+    rows = n(),
+    failed_requests = sum(request_failed),
+    missing_descriptions = sum(is.na(description))
+  )
+
+print(batch_4_summary)
+
+# Inspect jobs whose request failed or whose description was not found.
+batch_4_issues <- jobs_batch_4 |>
+  filter(request_failed | is.na(description)) |>
+  select(job_title, job_link, request_failed, description)
+
+print(batch_4_issues, n = Inf, width = Inf)
+
+## batch 5
+
+# Select the first listing page's 48 jobs; this does not remove rows from jobs_table.
+jobs_batch_5 <- jobs_table |>
+  slice(194:240)
+
+# Check how many jobs are in the batch.
+rows_after_5 <- nrow(jobs_batch_5)
+
+batch_5_row_check <- tibble(
+  stage = c("full table", "fifth batch"),
+  rows = c(rows_before, rows_after_5)
+)
+
+print(batch_5_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_5_requests <- map(jobs_batch_5$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform_5 <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_5_responses <- map(batch_5_requests, safe_req_perform_5)
+
+# Return NULL when a response has no readable body.
+safe_resp_body_raw_5 <- possibly(httr2::resp_body_raw, otherwise = NULL)
+
+# Extract the downloaded HTML bodies.
+batch_5_bodies <- map(batch_5_responses, safe_resp_body_raw_5)
+
+# Parse each body; keep an unavailable page as NULL rather than stopping the batch.
+safe_read_html_5 <- possibly(read_html, otherwise = NULL)
+batch_5_pages <- map(batch_5_bodies, safe_read_html_5)
+
+
+# Select the description element from each page.
+safe_html_element_5 <- possibly(html_element, otherwise = NULL)
+
+batch_5_description_nodes <- map(
+  batch_5_pages,
+  safe_html_element_5,
+  css = ".jb-detail-body-content"
+)
+
+# Extract description text; use NA when a page or selector is unavailable.
+
+safe_html_text_5 <- possibly(html_text2, otherwise = NA_character_)
+
+batch_5_descriptions <- map_chr(
+  batch_5_description_nodes,
+  safe_html_text_5
+)
+
+# Add descriptions and a request-failure flag to the batch without dropping jobs.
+jobs_batch_5 <- jobs_batch_5 |>
+  mutate(
+    description = batch_5_descriptions,
+    request_failed = map_lgl(batch_5_responses, is.null)
+  )
+
+print(jobs_batch_5) # important for merging
+
+# Summarise failed requests and missing descriptions for this batch.
+batch_5_summary <- jobs_batch_5 |>
+  summarise(
+    rows = n(),
+    failed_requests = sum(request_failed),
+    missing_descriptions = sum(is.na(description))
+  )
+
+print(batch_5_summary)
+
+# Inspect jobs whose request failed or whose description was not found.
+batch_5_issues <- jobs_batch_5 |>
+  filter(request_failed | is.na(description)) |>
+  select(job_title, job_link, request_failed, description)
+
+print(batch_5_issues, n = Inf, width = Inf)
+
+
+## batch 6 
+ 
+# Select the first listing page's 48 jobs; this does not remove rows from jobs_table.
+jobs_batch_6 <- jobs_table |>
+  slice(241:480)
+
+# Check how many jobs are in the batch.
+rows_after_6 <- nrow(jobs_batch_6)
+
+batch_6_row_check <- tibble(
+  stage = c("full table", "sixth batch"),
+  rows = c(rows_before, rows_after_6)
+)
+
+print(batch_6_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_6_requests <- map(jobs_batch_6$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform_6 <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_6_responses <- vector("list", length(batch_6_requests))
+
+for (request_number in seq_along(batch_6_requests)) {
+  batch_6_responses[[request_number]] <- safe_req_perform_6(
+    batch_6_requests[[request_number]]
+  )
+
+  Sys.sleep(1)
+}
+
+# Extract the response bodies, keeping unavailable responses as NULL.
+safe_resp_body_raw_6 <- possibly(httr2::resp_body_raw, otherwise = NULL)
+batch_6_bodies <- map(batch_6_responses, safe_resp_body_raw_6)
+
+# Parse each body as HTML, keeping unavailable pages as NULL.
+safe_read_html_6 <- possibly(read_html, otherwise = NULL)
+batch_6_pages <- map(batch_6_bodies, safe_read_html_6)
+
+
+## batch 7 -- scraped as of Dec. 8 
+
+jobs_batch_7 <- jobs_table |>
+  slice(481:720)
+
+# Check how many jobs are in the batch.
+rows_after_7 = nrow(jobs_batch_7)
+
+batch_7_row_check <- tibble(
+  stage = c("full table", "seventh batch"),
+  rows = c(rows_before, rows_after_7)
+)
+
+print(batch_7_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_7_requests <- map(jobs_batch_7$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform_7 <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_7_responses <- vector("list", length(batch_7_requests))
+
+for (request_number in seq_along(batch_7_requests)) {
+  batch_7_responses[[request_number]] <- safe_req_perform_7(
+    batch_7_requests[[request_number]]
+  )
+
+  Sys.sleep(1)
+}
+
+# Extract the response bodies, keeping unavailable responses as NULL.
+safe_resp_body_raw_7 <- possibly(httr2::resp_body_raw, otherwise = NULL)
+batch_7_bodies <- map(batch_7_responses, safe_resp_body_raw_7)
+
+# Parse each body as HTML, keeping unavailable pages as NULL.
+safe_read_html_7 <- possibly(read_html, otherwise = NULL)
+batch_7_pages <- map(batch_7_bodies, safe_read_html_7)
+
+
+## batch 8 -- Scraped as of Dec. 8 
+
+jobs_batch_8 <- jobs_table |>
+  slice(721:960)
+
+# Check how many jobs are in the batch.
+rows_after_8 = nrow(jobs_batch_8)
+
+batch_8_row_check <- tibble(
+  stage = c("full table", "eighth batch"),
+  rows = c(rows_before, rows_after_8)
+)
+
+print(batch_8_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_8_requests <- map(jobs_batch_8$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform_8 <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_8_responses <- vector("list", length(batch_8_requests))
+
+for (request_number in seq_along(batch_8_requests)) {
+  batch_8_responses[[request_number]] <- safe_req_perform_8(
+    batch_8_requests[[request_number]]
+  )
+
+  Sys.sleep(1)
+}
+
+# Extract the response bodies, keeping unavailable responses as NULL.
+safe_resp_body_raw_8 <- possibly(httr2::resp_body_raw, otherwise = NULL)
+batch_8_bodies <- map(batch_8_responses, safe_resp_body_raw_8)
+
+# Parse each body as HTML, keeping unavailable pages as NULL.
+safe_read_html_8 <- possibly(read_html, otherwise = NULL)
+batch_8_pages <- map(batch_8_bodies, safe_read_html_8)
+
+
+## batch 9 -- Scraped as of Dec. 12
+
+jobs_batch_9 <- jobs_table |>
+  slice(961:1200)
+
+# Check how many jobs are in the batch.
+rows_after_9 = nrow(jobs_batch_9)
+
+batch_9_row_check <- tibble(
+  stage = c("full table", "eighth batch"),
+  rows = c(rows_before, rows_after_9)
+)
+
+print(batch_9_row_check)
+
+# Create one HTTP request for each job link in this batch.
+batch_9_requests <- map(jobs_batch_9$job_link, httr2::request)
+
+# Let the batch continue if an individual request fails.
+safe_req_perform_9 <- possibly(httr2::req_perform, otherwise = NULL)
+
+# Send the requests and keep responses in the same order as the job links.
+batch_9_responses <- vector("list", length(batch_9_requests))
+
+for (request_number in seq_along(batch_9_requests)) {
+  batch_9_responses[[request_number]] <- safe_req_perform_9(
+    batch_9_requests[[request_number]]
+  )
+
+  Sys.sleep(1)
+}
+
+# Extract the response bodies, keeping unavailable responses as NULL.
+safe_resp_body_raw_9 <- possibly(httr2::resp_body_raw, otherwise = NULL)
+batch_9_bodies <- map(batch_9_responses, safe_resp_body_raw_9)
+
+# Parse each body as HTML, keeping unavailable pages as NULL.
+safe_read_html_9 <- possibly(read_html, otherwise = NULL)
+batch_9_pages <- map(batch_9_bodies, safe_read_html_9)
+```
+
+### 0.2. Merge the tables into one.
+
+```{r pressure, echo=FALSE}
+merged_1 = full_join(jobs_batch_1, jobs_batch_2)
+merged_2 = full_join(merged_1, jobs_batch_3)
+merged_3 = full_join(merged_2, jobs_batch_4)
+merged_4 = full_join(merged_3, jobs_batch_5)
+merged_5 = full_join(merged_4, jobs_batch_6)
+merged_6 = full_join(merged_4, jobs_batch_7)
+merged_7 = full_join(merged_6, jobs_batch_8)
+merged_remowork = full_join(merged_7, jobs_batch_9)
+
+nrow(merged_remowork)
+```
+
+### 0.3. Check for duplicates (AI-assisted - reviewed by: Nica)
+
+```{r pressure, echo=FALSE}
+
+# Check for duplicates
+
+# Check for missing job links, since they cannot identify a job.
+job_link_na_check <- merged_remowork |>
+  summarise(
+    total_rows = n(),
+    missing_job_links = sum(is.na(job_link))
+  )
+
+print(job_link_na_check)
+
+# Count rows that are identical across every column.
+exact_row_counts <- merged_remowork |>
+  count(across(everything()), sort = TRUE)
+
+# Keep the exact-row groups that appear more than once.
+exact_rows_before <- nrow(exact_row_counts)
+
+exact_duplicates <- exact_row_counts |>
+  filter(n > 1)
+
+exact_rows_after <- nrow(exact_duplicates)
+
+# Print the row counts and the exact duplicate groups.
+exact_duplicate_check <- tibble(
+  stage = c("all distinct row patterns", "exact duplicate row patterns"),
+  rows = c(exact_rows_before, exact_rows_after)
+)
+
+print(exact_duplicate_check)
+print(exact_duplicates |> select(job_title, job_link, n), n = Inf, width = Inf)
+
+# Count job links that appear more than once.
+job_link_counts <- merged_remowork |>
+  count(job_link, sort = TRUE)
+
+duplicate_job_links <- job_link_counts |>
+  filter(n > 1)
+
+print(duplicate_job_links, n = Inf, width = Inf)
+
+# Show the rows with repeated, non-missing job links.
+duplicate_link_rows_before <- nrow(merged_remowork)
+
+duplicate_link_rows <- merged_remowork |>
+  filter(!is.na(job_link), job_link %in% duplicate_job_links$job_link) |>
+  select(job_title, job_link)
+
+duplicate_link_rows_after <- nrow(duplicate_link_rows)
+
+# Check how many records the duplicate-link filter selected.
+duplicate_link_row_check <- tibble(
+  stage = c("all records", "records with repeated job links"),
+  rows = c(duplicate_link_rows_before, duplicate_link_rows_after)
+)
+
+print(duplicate_link_row_check)
+print(duplicate_link_rows, n = Inf, width = Inf)
+```
+
+### 0.4. Select the application criteria (AI-assisted - reviewed by: Nica)
+
+At this stage, I pivoted my strategy I wanted to take the application criteria on the ".jb-who-can-apply" container which has information about the job qualifications for each listing.
+
+```{r pressure, echo=FALSE}
+
+# Test the code for the first 48 items 
+# Create output columns once; do not rerun these two lines for each batch.
+jobs_table$who_can_apply <- NA_character_
+jobs_table$who_apply_request_failed <- NA
+
+# Test it out for 1 batch - 1:48
+# Set the row range for the first batch.
+batch_start <- 1
+batch_end <- min(batch_start + 47, nrow(jobs_table))
+
+# Select the jobs in this batch.
+who_apply_batch <- jobs_table |>
+  slice(batch_start:batch_end)
+
+# Fetch each job-detail page, keeping the batch going if a request fails.
+safe_read_job_page <- possibly(read_html, otherwise = NULL)
+who_apply_pages <- map(who_apply_batch$job_link, safe_read_job_page)
+
+# Select the element immediately following the "Who can apply" heading.
+safe_html_element <- possibly(html_element, otherwise = NULL)
+who_apply_nodes <- map(
+  who_apply_pages,
+  safe_html_element,
+  xpath = "//*[self::h1 or self::h2 or self::h3 or self::h4][normalize-space(.) = 'Who can apply']/following-sibling::*[1]"
+)
+
+# Extract and tidy the section text; unavailable sections remain NA.
+safe_html_text <- possibly(html_text2, otherwise = NA_character_)
+who_apply_values <- map_chr(who_apply_nodes, safe_html_text)
+who_apply_values <- str_squish(who_apply_values)
+
+# Record request failures so they can be distinguished from missing sections.
+who_apply_request_failed <- map_lgl(who_apply_pages, is.null)
+
+# Save the results into the matching rows of the full table.
+jobs_table$who_can_apply[batch_start:batch_end] <- who_apply_values
+jobs_table$who_apply_request_failed[batch_start:batch_end] <- who_apply_request_failed
+
+# Check that the batch row count is preserved.
+batch_row_check <- tibble(
+  stage = c("selected jobs", "results extracted"),
+  rows = c(nrow(who_apply_batch), length(who_apply_values))
+)
+
+print(batch_row_check)
+
+## Batch 2: 49:97
+# Create output columns once; do not rerun these two lines for each batch.
+jobs_table$who_can_apply <- NA_character_
+jobs_table$who_apply_request_failed <- NA
+
+# Test it out for 1 batch - 1:48
+# Set the row range for the first batch.
+batch_start <- 49
+batch_end <- min(batch_start + 47, nrow(jobs_table))
+
+# Select the jobs in this batch.
+who_apply_batch <- jobs_table |>
+  slice(batch_start:batch_end)
+
+# Fetch each job-detail page, keeping the batch going if a request fails.
+safe_read_job_page <- possibly(read_html, otherwise = NULL)
+who_apply_pages <- map(who_apply_batch$job_link, safe_read_job_page)
+
+# Select the element immediately following the "Who can apply" heading.
+safe_html_element <- possibly(html_element, otherwise = NULL)
+who_apply_nodes <- map(
+  who_apply_pages,
+  safe_html_element,
+  xpath = "//*[self::h1 or self::h2 or self::h3 or self::h4][normalize-space(.) = 'Who can apply']/following-sibling::*[1]"
+)
+
+# Extract and tidy the section text; unavailable sections remain NA.
+safe_html_text <- possibly(html_text2, otherwise = NA_character_)
+who_apply_values <- map_chr(who_apply_nodes, safe_html_text)
+who_apply_values <- str_squish(who_apply_values)
+
+# Record request failures so they can be distinguished from missing sections.
+who_apply_request_failed <- map_lgl(who_apply_pages, is.null)
+
+# Save the results into the matching rows of the full table.
+jobs_table$who_can_apply[batch_start:batch_end] <- who_apply_values
+jobs_table$who_apply_request_failed[batch_start:batch_end] <- who_apply_request_failed
+
+# Check that the batch row count is preserved.
+batch_row_check <- tibble(
+  stage = c("selected jobs", "results extracted"),
+  rows = c(nrow(who_apply_batch), length(who_apply_values))
+)
+
+
+## Batch 3: 49:480
+
+# Keep processing if one job-detail page or element is unavailable.
+safe_read_job_page <- possibly(read_html, otherwise = NULL)
+safe_html_element <- possibly(html_element, otherwise = NULL)
+safe_html_text <- possibly(html_text2, otherwise = NA_character_)
+
+# Fetch and extract one job at a time, starting after the first 48 rows.
+for (row_number in 49:nrow(jobs_table)) {
+
+  # Read the detail page for this row's job link.
+  job_page_url <- jobs_table$job_link[row_number]
+  job_page <- safe_read_job_page(job_page_url)
+
+  # Select the element immediately after the "Who can apply" heading.
+  who_apply_node <- safe_html_element(
+    job_page,
+    xpath = "//*[self::h1 or self::h2 or self::h3 or self::h4][normalize-space(.) = 'Who can apply']/following-sibling::*[1]"
+  )
+
+  # Extract and tidy the section text.
+  who_apply_value <- safe_html_text(who_apply_node)
+  who_apply_value <- str_squish(who_apply_value)
+
+  # Save the result and record whether the page request failed.
+  jobs_table$who_can_apply[row_number] <- who_apply_value
+  jobs_table$who_apply_request_failed[row_number] <- is.null(job_page)
+
+  # Show progress, then wait before requesting the next page.
+  print(paste("Processed job", row_number, "of", nrow(jobs_table)))
+  Sys.sleep(10)
+}
+
+# Check the results across the full table.
+who_apply_final_check <- jobs_table |>
+  summarise(
+    total_rows = n(),
+    missing_who_can_apply = sum(is.na(who_can_apply) | who_can_apply == ""),
+    detail_page_failures = sum(who_apply_request_failed, na.rm = TRUE)
+  )
+
+print(who_apply_final_check)
+
+# Summarise request failures and missing section matches in this batch.
+batch_check <- tibble(
+  detail_page_failures = sum(who_apply_request_failed),
+  missing_who_can_apply = sum(is.na(who_apply_values) | who_apply_values == "")
+)
+
+print(batch_check)
+
+# Inspect the extracted values and their source links.
+who_apply_batch_results <- jobs_table |>
+  slice(49:nrow(jobs_table)) |>
+  select(
+    job_title,
+    job_link,
+    who_can_apply,
+    detail_request_failed = who_apply_request_failed
+  )
+
+print(who_apply_batch_results, n = Inf, width = Inf)
+view(who_apply_batch_results$who_can_apply) 
+
+```
