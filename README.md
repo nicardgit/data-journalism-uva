@@ -34,6 +34,10 @@ The datasets were scraped from Remowork.
    ))
    ```
 
+## Methodology note:
+
+In total, I was able to scrape 1440 job postings, but only 605 of them were related to AI and data training jobs. After counting the distinct number of posts, I ended up with 520 listings used for the final analysis. 
+
 ## About me
 
 My name is Nica Hanopol. I'm a journalist and graduate student at the University of Amsterdam. You can view my previous work here
