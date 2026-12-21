@@ -38,4 +38,4 @@ The datasets were scraped from Remowork.
 
 My name is Nica Hanopol. I'm a journalist and graduate student at the University of Amsterdam. You can view my previous work here
 https://sites.google.com/view/nica-rhiana-hanopol/journalism-portfolio
-```
+
