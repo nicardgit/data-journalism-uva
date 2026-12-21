@@ -36,5 +36,6 @@ The datasets were scraped from Remowork.
 
 ## About me
 
-My name is Nica, and I'm a journalist and graduate student at the University of Amsterdam. You can view my previous work [here]([url](https://sites.google.com/view/nica-rhiana-hanopol/journalism-portfolio))
+My name is Nica Hanopol. I'm a journalist and graduate student at the University of Amsterdam. You can view my previous work here
+https://sites.google.com/view/nica-rhiana-hanopol/journalism-portfolio
 ```
