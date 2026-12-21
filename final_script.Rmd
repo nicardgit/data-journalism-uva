@@ -1456,7 +1456,173 @@ write_csv(work_type, "work_type.csv")
 
 ```
 
-## Step 8. Closing all connections when it slows down.
+## Step 8. Recycled job descriptions (AI-assisted - reviewed by: Nica)
+
+```{r pressure, echo=FALSE}
+
+# Standardize titles for capitalization and spacing, and make a lowercase copy of each excerpt.
+AI_jobs_prepared <- AI_jobs_clean %>%
+  mutate(
+    title_normalized = str_to_lower(str_squish(job_title)),
+    excerpt_lower = str_to_lower(excerpt)
+  )
+
+# Replace the group label in the example description pattern with a placeholder.
+AI_jobs_prepared <- AI_jobs_prepared %>%
+  mutate(
+    excerpt_template = str_replace_all(
+      excerpt_lower,
+      "\\bnative [[:alpha:]-]+ speakers\\b",
+      "native [group] speakers"
+    )
+  )
+
+# Replace the language name in the example description pattern with a placeholder.
+AI_jobs_prepared <- AI_jobs_prepared %>%
+  mutate(
+    excerpt_template = str_replace_all(
+      excerpt_template,
+      "\\blanguage tasks in [[:alpha:]-]+\\b",
+      "language tasks in [language]"
+    )
+  )
+
+# Standardize repeated spaces so spacing differences do not create separate descriptions.
+AI_jobs_prepared <- AI_jobs_prepared %>%
+  mutate(excerpt_template = str_squish(excerpt_template))
+
+# Count normalized job titles within each company.
+cat("Postings before grouping by company and title:",
+    nrow(AI_jobs_prepared), "\n")
+
+title_counts <- AI_jobs_prepared %>%
+  count(company, title_normalized, sort = TRUE) # this shows how many times a title has appeared per company 
+
+cat("Company-title groups after grouping:", nrow(title_counts), "\n")
+
+# Keep title groups appearing more than once and print them for review.
+cat("Company-title groups before keeping repeats:",
+    nrow(title_counts), "\n")
+
+repeated_titles <- title_counts %>%
+  filter(n > 1) # this shows company title combinations used in multiple postings
+
+cat("Repeated company-title groups:", nrow(repeated_titles), "\n")
+print(repeated_titles, n = Inf, width = Inf)
+
+# Summarize repeated titles by company, including postings beyond the first occurrence.
+repeated_titles_by_company <- repeated_titles %>%
+  group_by(company) %>%
+  summarise(
+    repeated_title_groups = n(), #number of titles reused 
+    postings_in_repeated_title_groups = sum(n), #total postings in those groups
+    extra_repeat_postings = sum(n - 1), # copies beyond the first use of each title 
+    .groups = "drop"
+  ) %>%
+  arrange(desc(extra_repeat_postings))
+
+print(repeated_titles_by_company, n = Inf, width = Inf)
+
+# Count each normalized description template within each company.
+cat("Postings before grouping by company and description:",
+    nrow(AI_jobs_prepared), "\n")
+
+description_counts <- AI_jobs_prepared %>%
+  count(company, excerpt_template, sort = TRUE)
+
+cat("Company-description groups after grouping:",
+    nrow(description_counts), "\n")
+
+# Count all distinct description templates per company, including one-off templates.
+cat("Company-description groups before summarizing:",
+    nrow(description_counts), "\n")
+
+company_description_summary <- description_counts %>%
+  group_by(company) %>%
+  summarise(
+    unique_description_templates = n(),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(unique_description_templates))
+
+cat("Companies in the summary:",
+    nrow(company_description_summary), "\n")
+print(company_description_summary, n = Inf, width = Inf)
+
+# Show every description template and its posting count for the selected companies.
+cat("Company-description rows before selecting companies:",
+    nrow(description_counts), "\n")
+
+selected_company_templates <- description_counts %>%
+  filter(company %in% c("Micro1", "Mercor", "Turing", "AfterQuery", "Begun", "n8n", "Workbolt", "Hashlist", "CNTXT AI", "Alignerr")) %>% # filter the top 10
+  arrange(company, desc(n))
+
+cat("Company-description rows for Micro1, Mercor, and Turing:",
+    nrow(selected_company_templates), "\n")
+print(selected_company_templates, n = Inf, width = Inf)
+
+# Keep description templates appearing more than once and print them for review.
+cat("Company-description groups before keeping repeats:",
+    nrow(description_counts), "\n")
+
+repeated_descriptions <- description_counts %>%
+  filter(n > 1)
+
+cat("Repeated company-description groups:",
+    nrow(repeated_descriptions), "\n")
+print(repeated_descriptions, n = Inf, width = Inf)
+
+# Summarize repeated descriptions by company, including postings beyond the first occurrence.
+repeated_descriptions_by_company <- repeated_descriptions %>%
+  group_by(company) %>%
+  summarise(
+    repeated_description_groups = n(),
+    postings_in_repeated_description_groups = sum(n),
+    extra_repeat_postings = sum(n - 1),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(extra_repeat_postings))
+
+print(repeated_descriptions_by_company, n = Inf, width = Inf)
+
+# Count postings where both the normalized title and description recur within a company.
+cat("Postings before grouping by company, title, and description:",
+    nrow(AI_jobs_prepared), "\n")
+
+job_ad_counts <- AI_jobs_prepared %>%
+  count(company, title_normalized, excerpt_template, sort = TRUE)
+
+cat("Company-title-description groups after grouping:",
+    nrow(job_ad_counts), "\n")
+
+# Keep full ad combinations appearing more than once and print them for review.
+cat("Company-title-description groups before keeping repeats:",
+    nrow(job_ad_counts), "\n")
+
+repeated_job_ads <- job_ad_counts %>%
+  filter(n > 1)
+
+cat("Repeated full-ad groups:", nrow(repeated_job_ads), "\n")
+
+print(repeated_job_ads, n = Inf, width = Inf)
+
+# Summarize repeated full ads by company, counting copies beyond the first occurrence.
+repeated_job_ads_by_company <- repeated_job_ads %>%
+  group_by(company) %>%
+  summarise(
+    repeated_ad_groups = n(),
+    postings_in_repeated_ad_groups = sum(n),
+    extra_repeat_postings = sum(n - 1),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(extra_repeat_postings))
+
+print(repeated_job_ads_by_company, n = Inf, width = Inf)
+
+
+```
+
+## Step 9. Closing all connections when it slows down.
 
 ```{r pressure, echo=FALSE}
 
@@ -1468,7 +1634,7 @@ closeAllConnections()
 
 ```
 
-## MISC. INFORMATION.
+## OTHER INFORMATION.
 
 In this part, I show the codes where I failed to get a substantial amount of scrapes for my analysis. This involves the job description and who can apply cards on the Remowork links.
 
