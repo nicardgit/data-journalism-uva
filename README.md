@@ -13,7 +13,7 @@ This project is a requirement for the Data Journalism course of the Erasmus Mund
 - `data/work_type.csv` — dataset containing summary of work types
 - `data/salary_summary.csv` — dataset containing summary of average min and max salaries
 
-The datasets were scraped from Remowork. 
+The raw data was scraped from Remowork. 
 
 ## How to run the analysis
 
