@@ -36,7 +36,7 @@ The raw data was scraped from Remowork.
 
 ## Methodology note:
 
-In total, I was able to scrape 1440 job postings, but only 605 of them were related to AI and data training jobs. After counting the distinct number of posts, I ended up with 520 listings used for the final analysis. 
+In total, I was able to scrape 1440 job postings, but only 605 of them were explicitly labeled as  "AI and data training" jobs. After counting the distinct number of posts, I ended up with 520 listings used for the final analysis. 
 
 ## About me
 
