@@ -8,7 +8,7 @@ This project is a requirement for the Data Journalism course of the Erasmus Mund
 ## Repository contents
 
 - `final_script.Rmd` — R Markdown file containing the analysis and code.
-- `data/AI_jobs_clean.csv` — cleaned dataset containing 605 job listings.
+- `data/AI_jobs_clean.csv` — cleaned dataset containing 520 job listings.
 - `data/jobs_table_2.csv` — dataset containing 1,200 job listings.
 - `data/work_type.csv` — dataset containing summary of work types
 - `data/salary_summary.csv` — dataset containing summary of average min and max salaries
